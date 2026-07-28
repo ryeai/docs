@@ -1,47 +1,103 @@
 ---
 title: "Quickstart"
-description: "Begin with a guide on the fastest path to a successful outcome"
+description: "Install Rye and run your first supervised AI coding agent session."
 ---
 
-Describe how someone begins using your product. What is the first thing they need to do? Are there any prerequisites?
-
-A quickstart should take someone from zero to using your product. They'll get a quick win and a sense of what they can accomplish.
+This guide installs Rye on a developer workstation, authenticates the device, starts the local proxy, and runs one AI coding agent through Rye supervision.
 
 ## Prerequisites
 
-Before you begin, you must have:
+- A macOS or Linux workstation.
+- A Rye account.
+- A supported AI coding CLI such as Claude Code or Codex CLI.
+- Permission to install a local CA certificate if you want HTTPS interception.
 
-- Requirement one (for example, Node.js 18+, a free account, an API key)
-- Requirement two (for example, a compatible device, a compatible browser, a compatible operating system)
+<Warning>
+  Rye captures model traffic and local session telemetry. Treat local Rye logs and exported history as sensitive data.
+</Warning>
 
 ## Get started
 
 <Steps>
-  <Step title="Install">
-    Describe how to install your product or sign up.
+  <Step title="Install Rye">
+    Install the `rye` CLI and `ryed` daemon.
 
     ```bash
-    npm install your-package
+    curl -fsSL https://storage.googleapis.com/barn.rye.ai/install.sh | sh
+    ```
+
+    The installer downloads versioned binaries, verifies checksums, installs shell completions, registers the daemon when the platform supports it, and adds app shims for `claude` and `codex` when those commands are present.
+
+    ```bash
+    rye version
     ```
   </Step>
-  <Step title="Configure">
-    Describe any setup or configuration needed before first use.
+
+  <Step title="Authenticate">
+    Sign in with device-code auth.
 
     ```bash
-    your-cli init
+    rye auth login
+    ```
+
+    Rye prints a browser link. Complete login in the browser, then return to your terminal.
+  </Step>
+
+  <Step title="Start the local proxy">
+    Start Rye with HTTPS interception enabled.
+
+    ```bash
+    rye up --install-ca
+    ```
+
+    By default, Rye listens on `127.0.0.1:18080` and intercepts common AI tool and model-provider domains.
+  </Step>
+
+  <Step title="Check setup">
+    Verify auth, daemon state, proxy routing, CA trust, gRPC upload, and app shim setup.
+
+    ```bash
+    rye status
+    rye doctor
     ```
   </Step>
-  <Step title="Run it">
-    Show the first thing a user does to see it working.
+
+  <Step title="Run a supervised session">
+    Wrap one agent invocation.
 
     ```bash
-    your-cli start
+    rye wrap claude
+    ```
+
+    Or run Codex CLI:
+
+    ```bash
+    rye wrap codex
+    ```
+
+    The wrapper injects proxy settings, keeps the terminal interactive, records session lifecycle events, watches file changes, and captures approval events when possible.
+  </Step>
+
+  <Step title="Inspect captured traffic">
+    Review recent model traffic.
+
+    ```bash
+    rye history --last 10m
+    rye history export --format json --last 10m
     ```
   </Step>
 </Steps>
 
 <Tip>
-  Give people a way to get help. This could be a link to a support page, a chat with a customer support agent, or a forum for your product.
-
-  Example: Need help? Reach out to us at [support@yourcompany.com](mailto:support@yourcompany.com).
+  The installer also sets up persistent shims when `claude` or `codex` are already installed. After restarting your shell, running `claude` or `codex` can route through Rye automatically. Use `rye app doctor` to verify PATH ordering.
 </Tip>
+
+## Stop Rye
+
+Stop the proxy and restore proxy settings that Rye configured:
+
+```bash
+rye down
+```
+
+Need help? Email [security@rye.ai](mailto:security@rye.ai).
